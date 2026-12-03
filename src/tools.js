@@ -11,6 +11,8 @@ export const CT_HUB_2 = { latitude: 1.3115, longitude: 103.8615 };
 
 const SEARCH_RADIUS_METRES = 800;
 const MAX_PLACES = 10;
+const MAX_REVIEWS = 2;
+const REVIEW_CHARS = 200;
 const FORECAST_AREA = "Kallang";
 
 const PLACES_URL = "https://places.googleapis.com/v1/places:searchText";
@@ -118,7 +120,7 @@ async function findLunchPlaces({ query, open_now = false }, env) {
       "content-type": "application/json",
       "X-Goog-Api-Key": env.GOOGLE_PLACES_API_KEY,
       "X-Goog-FieldMask":
-        "places.id,places.displayName,places.location,places.rating,places.currentOpeningHours",
+        "places.id,places.displayName,places.location,places.rating,places.currentOpeningHours,places.priceLevel,places.priceRange,places.editorialSummary,places.reviews",
     },
     body: JSON.stringify(body),
   });
@@ -135,13 +137,45 @@ async function findLunchPlaces({ query, open_now = false }, env) {
  * Shape Places API results into the fields Uncle needs.
  */
 export function formatPlaces(places, origin) {
-  return places.map(({ id, displayName, rating, location, currentOpeningHours }) => ({
-    name: displayName?.text ?? "Unnamed",
-    maps_url: mapsUrl(displayName?.text, id),
-    rating: rating ?? null,
-    distance_m: location ? Math.round(haversineMetres(origin, location)) : null,
-    open_now: currentOpeningHours?.openNow ?? null,
-  }));
+  return places.map(
+    ({ id, displayName, rating, location, currentOpeningHours, priceLevel, priceRange, editorialSummary, reviews }) => ({
+      name: displayName?.text ?? "Unnamed",
+      maps_url: mapsUrl(displayName?.text, id),
+      rating: rating ?? null,
+      distance_m: location ? Math.round(haversineMetres(origin, location)) : null,
+      open_now: currentOpeningHours?.openNow ?? null,
+      price: formatPrice(priceRange, priceLevel),
+      summary: editorialSummary?.text ?? null,
+      review_snippets: (reviews ?? [])
+        .map((r) => r?.text?.text)
+        .filter(Boolean)
+        .slice(0, MAX_REVIEWS)
+        .map((t) => (t.length > REVIEW_CHARS ? t.slice(0, REVIEW_CHARS) + "…" : t)),
+    }),
+  );
+}
+
+/**
+ * Turn Google's price data into a short, honest string: an actual range when
+ * Google has one (e.g. "S$5-10 per person"), else a rough $ band, else null.
+ */
+export function formatPrice(priceRange, priceLevel) {
+  const start = priceRange?.startPrice;
+  const end = priceRange?.endPrice;
+  if (start?.units !== undefined) {
+    const cur = start.currencyCode === "SGD" ? "S$" : `${start.currencyCode ?? ""} `;
+    return end?.units !== undefined
+      ? `${cur}${start.units}-${end.units} per person`
+      : `${cur}${start.units}+ per person`;
+  }
+  const bands = {
+    PRICE_LEVEL_FREE: "free",
+    PRICE_LEVEL_INEXPENSIVE: "$ (cheap)",
+    PRICE_LEVEL_MODERATE: "$$ (mid-range)",
+    PRICE_LEVEL_EXPENSIVE: "$$$ (pricey)",
+    PRICE_LEVEL_VERY_EXPENSIVE: "$$$$ (very pricey)",
+  };
+  return bands[priceLevel] ?? null;
 }
 
 function mapsUrl(name, placeId) {

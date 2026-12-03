@@ -5,6 +5,7 @@ import {
   formatBusArrivals,
   haversineMetres,
   formatPlaces,
+  formatPrice,
 } from "../src/tools.js";
 
 test("formatForecast picks the requested area", () => {
@@ -68,4 +69,30 @@ test("formatPlaces keeps open-now status", () => {
   );
   assert.equal(out[0].open_now, false);
   assert.equal(out[1].open_now, null);
+});
+
+test("formatPrice prefers a real range, then a $ band, then null", () => {
+  const sgd = (n) => ({ currencyCode: "SGD", units: String(n) });
+  assert.equal(formatPrice({ startPrice: sgd(5), endPrice: sgd(10) }, "PRICE_LEVEL_MODERATE"), "S$5-10 per person");
+  assert.equal(formatPrice({ startPrice: sgd(20) }, undefined), "S$20+ per person");
+  assert.equal(formatPrice(undefined, "PRICE_LEVEL_INEXPENSIVE"), "$ (cheap)");
+  assert.equal(formatPrice(undefined, undefined), null);
+});
+
+test("formatPlaces passes through price, summary and trimmed review snippets", () => {
+  const origin = { latitude: 1.3115, longitude: 103.8615 };
+  const long = "x".repeat(500);
+  const [p] = formatPlaces(
+    [{
+      displayName: { text: "A" }, location: origin,
+      priceRange: { startPrice: { currencyCode: "SGD", units: "4" }, endPrice: { currencyCode: "SGD", units: "8" } },
+      editorialSummary: { text: "Roast chicken rice." },
+      reviews: [{ text: { text: "Great roast chicken" } }, { text: { text: long } }, { text: { text: "third" } }],
+    }],
+    origin,
+  );
+  assert.equal(p.price, "S$4-8 per person");
+  assert.equal(p.summary, "Roast chicken rice.");
+  assert.equal(p.review_snippets.length, 2);
+  assert.ok(p.review_snippets[1].length <= 201);
 });

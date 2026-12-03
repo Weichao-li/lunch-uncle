@@ -96,6 +96,7 @@
     .dist { grid-column: 2; grid-row: 1 / span 2; text-align: right; font: 400 2.1rem/1 var(--display); font-variant-numeric: tabular-nums; }
     .dist small { display: block; margin-top: .2rem; font: 600 .75rem var(--body); color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
     .meta { grid-column: 1; display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .75rem; font-size: .9rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .price { font-weight: 600; color: var(--text); }
     .badge { font-weight: 700; padding: .1rem .7rem; border-radius: 999px; font-size: .82rem; }
     .badge.open { background: var(--ok-bg); color: var(--ok-ink); } .badge.closed { background: var(--bad-bg); color: var(--bad-ink); } .badge.unknown { background: var(--warn-bg); color: var(--warn-ink); }
     a.map { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 46px; margin-top: .4rem; border-radius: 12px; background: var(--sign); color: var(--sign-ink); text-decoration: none; font-weight: 700; }
@@ -137,7 +138,7 @@
   </style>
 </head>
 <body class="empty">
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#ffd23f"/><path d="M12 33h40a20 20 0 0 1-40 0z" fill="#14110f"/><path d="M22 27c0-3 3-4 3-7M32 27c0-3 3-4 3-7M42 27c0-3 3-4 3-7" fill="none" stroke="#14110f" stroke-width="3" stroke-linecap="round"/><path d="M38 14l12 14M44 12l10 12" stroke="#14110f" stroke-width="2.6" stroke-linecap="round"/></symbol></svg>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#ffd23f"/><path d="M12 33h40a20 20 0 0 1-40 0z" fill="#14110f"/><path d="M22 27c0-3 3-4 3-7M32 27c0-3 3-4 3-7M42 27c0-3 3-4 3-7" fill="none" stroke="#14110f" stroke-width="3" stroke-linecap="round"/><path d="M38 14l12 14M44 12l10 12" stroke="#14110f" stroke-width="2.6" stroke-linecap="round"/></symbol><symbol id="uncle" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#ffd23f"/><path d="M14 64c2-12 10-17 18-17s16 5 18 17z" fill="#f5f1ea"/><path d="M26 47l6 7 6-7" fill="none" stroke="#14110f" stroke-width="2" stroke-linejoin="round"/><ellipse cx="32" cy="30" rx="13" ry="15" fill="#e0a877"/><path d="M19.500 26c-4 0-5 5-3 8 1-3 3-4 4-4zM44.500 26c4 0 5 5 3 8-1-3-3-4-4-4z" fill="#d9d9d9"/><circle cx="23.500" cy="30" r="4.600" fill="none" stroke="#14110f" stroke-width="2"/><circle cx="40.500" cy="30" r="4.600" fill="none" stroke="#14110f" stroke-width="2"/><path d="M28 30h8" stroke="#14110f" stroke-width="2"/><path d="M19 23.500l8-2M45 23.500l-8-2" stroke="#14110f" stroke-width="2.600" stroke-linecap="round"/><path d="M25 38c3-2 5-1 7 0 2-1 4-2 7 0-2 3-5 3-7 2-2 1-5 1-7-2z" fill="#4b3b2e"/><path d="M27 42.500c3 2.500 7 2.500 10 0" fill="none" stroke="#7a3b2e" stroke-width="2" stroke-linecap="round"/></symbol></svg>
   <header>
     <div class="brand"><svg class="mark" aria-hidden="true"><use href="#logo"/></svg>Lunch Uncle</div>
     <div class="tools">
@@ -152,9 +153,9 @@
     </main>
 
     <section id="hero">
-      <svg class="big logo" aria-hidden="true"><use href="#logo"/></svg>
+      <svg class="big logo" aria-hidden="true"><use href="#uncle"/></svg>
       <h1>Hungry? Uncle will decide.</h1>
-      <p>Live open-now, rain and bus checks around CT Hub 2, Lavender. No scrolling through ten options.</p>
+      <p>Uncle checks what is open, what it costs and what to order, all within walking distance of CT Hub 2.</p>
     </section>
 
     <form id="form">
@@ -264,7 +265,7 @@
       r.className = `row ${role}`;
       if (role === "uncle") {
         const av = document.createElement("span");
-        av.className = "av"; av.setAttribute("aria-hidden", "true"); av.innerHTML = '<svg class="logo"><use href="#logo"/></svg>';
+        av.className = "av"; av.setAttribute("aria-hidden", "true"); av.innerHTML = '<svg class="logo"><use href="#uncle"/></svg>';
         av.firstChild.setAttribute("viewBox", "0 0 64 64");
         r.appendChild(av);
       }
@@ -306,16 +307,21 @@
     }
 
     function norm(s) { return String(s).toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim(); }
-    function mentioned(name, text) {
+    function mentionIndex(name, text) {
       const n = norm(name), t = norm(text);
-      if (!n) return false;
-      if (t.includes(n)) return true;
-      const words = n.split(" ");
-      return words.length > 1 && t.includes(words.slice(0, 2).join(" "));
+      if (!n) return -1;
+      let i = t.indexOf(n);
+      if (i < 0) { const w = n.split(" "); if (w.length > 1) i = t.indexOf(w.slice(0, 2).join(" ")); }
+      return i;
     }
 
     function renderCards(places, reply) {
-      const shown = (places || []).filter((p) => mentioned(p.name, reply)).slice(0, 3);
+      const shown = (places || [])
+        .map((p) => ({ p, i: mentionIndex(p.name, reply) }))
+        .filter((x) => x.i >= 0)
+        .sort((a, b) => a.i - b.i)
+        .slice(0, 3)
+        .map((x) => x.p);
       if (!shown.length) return null;
       const wrap = document.createElement("div");
       wrap.className = "cards";
@@ -325,8 +331,9 @@
         c.className = `card${cls === "closed" ? " closed" : ""}`;
         const dist = p.distance_m == null ? "" : `<div class="dist">${p.distance_m >= 1000 ? (p.distance_m / 1000).toFixed(1) + "<small>km away</small>" : p.distance_m + "<small>metres</small>"}</div>`;
         const rating = p.rating == null ? "" : `<span>★ ${esc(p.rating)}</span>`;
+        const price = p.price ? `<span class="price" title="Estimated from Google">~${esc(p.price.replace(" per person", ""))}</span>` : "";
         const map = /^https:\/\//.test(p.maps_url || "") ? `<a class="map" href="${esc(p.maps_url)}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Open in Maps</a>` : "";
-        c.innerHTML = `<strong>${esc(p.name)}</strong>${dist}<div class="meta"><span class="badge ${cls}">${label}</span>${rating}</div>${map}`;
+        c.innerHTML = `<strong>${esc(p.name)}</strong>${dist}<div class="meta"><span class="badge ${cls}">${label}</span>${rating}${price}</div>${map}`;
         wrap.appendChild(c);
       }
       return wrap;
