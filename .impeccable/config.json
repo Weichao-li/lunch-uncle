@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "docs/bughunt.html"
+        ],
+        "createdAt": "2026-12-03T02:10:29.396Z",
+        "reason": "assistant: false positive, headings use font shorthand with clamp() (h1 up to 10rem, h2 up to 3.2rem) which the detector reads as 17px"
+      }
+    ]
+  }
+}
