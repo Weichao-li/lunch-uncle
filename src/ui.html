@@ -33,9 +33,6 @@
     .bubble a { color: #1e3a8a; text-underline-offset: 2px; }
     .bubble code { background: rgba(0,0,0,.08); padding: 0 .25em; border-radius: .25rem; }
     .status { display: flex; align-items: center; gap: .6rem; color: var(--muted); font-size: .9rem; }
-    .dots { display: inline-flex; gap: 3px; } .dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--ink); opacity: .35; animation: blink 1.2s infinite; }
-    .dots i:nth-child(2) { animation-delay: .2s; } .dots i:nth-child(3) { animation-delay: .4s; }
-    @keyframes blink { 50% { opacity: 1; } }
     .trace { list-style: none; margin: 0 0 .5rem; padding: 0; display: flex; flex-wrap: wrap; gap: .35rem; }
     .trace li { display: inline-flex; align-items: center; gap: .3rem; font-size: .8rem; padding: .15rem .55rem; border-radius: 999px; background: rgba(255,255,255,.6); border: 1px solid var(--uncle-edge); }
     .trace li.fail { background: var(--bad-bg); color: var(--bad-ink); border-color: #fca5a5; }
@@ -204,7 +201,7 @@
       const bubble = row("uncle");
       const status = document.createElement("div");
       status.className = "status";
-      status.innerHTML = '<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="label">Uncle thinking…</span>';
+      status.innerHTML = '<span class="label">Uncle thinking…</span>';
       const cancel = document.createElement("button");
       cancel.type = "button"; cancel.className = "ghost"; cancel.textContent = "Cancel";
       status.appendChild(cancel);
