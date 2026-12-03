@@ -135,12 +135,20 @@ async function findLunchPlaces({ query, open_now = false }, env) {
  * Shape Places API results into the fields Uncle needs.
  */
 export function formatPlaces(places, origin) {
-  return places.map(({ displayName, rating, location, currentOpeningHours }) => ({
+  return places.map(({ id, displayName, rating, location, currentOpeningHours }) => ({
     name: displayName?.text ?? "Unnamed",
+    maps_url: mapsUrl(displayName?.text, id),
     rating: rating ?? null,
     distance_m: location ? Math.round(haversineMetres(origin, location)) : null,
     open_now: currentOpeningHours?.openNow ?? null,
   }));
+}
+
+function mapsUrl(name, placeId) {
+  if (!name) return null;
+  let url = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name)}`;
+  if (placeId) url += `&query_place_id=${encodeURIComponent(placeId)}`;
+  return url;
 }
 
 /**

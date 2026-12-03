@@ -12,14 +12,16 @@ const FALLBACK_REPLY = "Just go Berseh Food Centre lah.";
 const FOOD_WORDS = /\b(eat|lunch|food|makan|hungry|restaurant|hawker)\b/i;
 
 /**
- * Run the agentic loop for one user turn and return Uncle's reply.
+ * Run the agentic loop for one user turn.
+ * Returns { reply, trace, places }: trace lists the tool calls made (for the
+ * UI's activity trace), places are the structured results of any place search.
  *
  * history is the prior conversation as OpenAI-style {role, content} messages.
  */
 export async function runLoop(history, message, env) {
   // If the Places key is missing, Uncle cannot search, so give a safe answer.
   if (!env.GOOGLE_PLACES_API_KEY) {
-    return FALLBACK_REPLY;
+    return { reply: FALLBACK_REPLY, trace: [], places: [] };
   }
   if (LLM_BASE_URL === "TODO" || LLM_MODEL === "TODO") {
     throw new Error("LLM_BASE_URL / LLM_MODEL are not set - see README step 4");
@@ -35,6 +37,8 @@ export async function runLoop(history, message, env) {
   // so the OpenCode Go endpoint can route and cache consistently.
   const sessionId = crypto.randomUUID();
 
+  const trace = [];
+  const places = [];
   let round = 0;
   while (round < MAX_ROUNDS) {
     const assistant = await callModel(messages, env, sessionId);
@@ -42,13 +46,24 @@ export async function runLoop(history, message, env) {
 
     const toolCalls = assistant.tool_calls ?? [];
     if (toolCalls.length === 0) {
-      return assistant.content ?? "";
+      return { reply: assistant.content ?? "", trace, places };
     }
 
     for (const call of toolCalls) {
       const args = parseArgs(call.function.arguments);
       console.log(`round ${round}: ${call.function.name}`, args);
       const result = await executeTool(call.function.name, args, env);
+      const parsed = safeParse(result);
+      const failed = Boolean(parsed?.error);
+      trace.push({
+        tool: call.function.name,
+        label: TOOL_LABELS[call.function.name] ?? call.function.name,
+        status: failed ? "error" : "ok",
+        detail: failed ? parsed.error : describe(call.function.name, args, parsed),
+      });
+      if (call.function.name === "find_lunch_places" && parsed?.places) {
+        places.push(...parsed.places);
+      }
       messages.push({
         role: "tool",
         tool_call_id: call.id,
@@ -58,7 +73,11 @@ export async function runLoop(history, message, env) {
     round++;
   }
 
-  return "Uncle tried too many times already. Ask something simpler.";
+  return {
+    reply: "Uncle tried too many times already. Ask something simpler.",
+    trace,
+    places,
+  };
 }
 
 async function callModel(messages, env, sessionId) {
@@ -91,4 +110,22 @@ function parseArgs(raw) {
   } catch {
     return {};
   }
+}
+
+function safeParse(raw) {
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return null;
+  }
+}
+
+function describe(tool, args, parsed) {
+  if (tool === "find_lunch_places") {
+    const n = parsed?.places?.length ?? 0;
+    return `"${args.query ?? ""}": ${n} ${n === 1 ? "place" : "places"} found`;
+  }
+  if (tool === "get_rain_forecast") return parsed?.forecast ?? "";
+  if (tool === "get_bus_arrivals") return `Stop ${args.stop_code ?? ""}`;
+  return "";
 }
