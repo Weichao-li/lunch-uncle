@@ -7,7 +7,10 @@ export default {
 
     if (request.method === "GET" && pathname === "/") {
       return new Response(ui, {
-        headers: { "content-type": "text/html; charset=utf-8" },
+        headers: {
+          "content-type": "text/html; charset=utf-8",
+          "cache-control": "no-store",
+        },
       });
     }
 
