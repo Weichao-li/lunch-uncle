@@ -3,160 +3,238 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
 <title>Lunch Uncle Bug Hunt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  :root { --bg:#f4f6f9; --paper:#ffffff; --ink:#111827; --muted:#4b5563; --line:#dde2ea; --accent:#b45309; --accent-bg:#fde68a; --red:#991b1b; --red-bg:#fee2e2; --green:#166534; --green-bg:#dcfce7; --code:#eceff4; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#0f141b; --paper:#161d27; --ink:#f3f4f6; --muted:#b4bcc9; --line:#2a3340; --accent:#fbbf24; --accent-bg:#4a3b0c; --red:#fecaca; --red-bg:#4c1414; --green:#bbf7d0; --green-bg:#14532d; --code:#202a37; } }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.6 Georgia, "Iowan Old Style", serif; }
-  .wrap { max-width: 62rem; margin: 0 auto; padding: 0 1.25rem; }
-  header { padding: 4.5rem 0 2.5rem; border-bottom: 1px solid var(--line); }
-  h1 { font-size: clamp(2.4rem, 6vw, 4.2rem); line-height: 1.05; margin: 0 0 1rem; letter-spacing: -.02em; text-wrap: balance; }
-  .lede { max-width: 40rem; color: var(--muted); font-size: 1.2rem; margin: 0; }
-  .sans { font-family: system-ui, sans-serif; }
-  .stats { display:flex; flex-wrap:wrap; gap:2.5rem; margin-top:2.2rem; font-family: system-ui, sans-serif; }
-  .stats b { display:block; font-size:2rem; line-height:1.1; font-variant-numeric: tabular-nums; }
-  .stats span { color:var(--muted); font-size:.85rem; }
-  section { padding: 2.5rem 0; }
-  h2 { font-size: 1.7rem; margin: 0 0 1.2rem; letter-spacing: -.01em; }
-  .bug { background:var(--paper); border:1px solid var(--line); border-radius:14px; padding:1.4rem 1.5rem; margin-bottom:1.2rem; }
-  .bug h3 { margin:0 0 .3rem; font-size:1.25rem; display:flex; gap:.8rem; align-items:baseline; flex-wrap:wrap; }
-  .num { font-family: system-ui, sans-serif; font-weight:700; color:var(--accent); font-variant-numeric: tabular-nums; }
-  .tag { font:600 .72rem system-ui, sans-serif; padding:.15rem .6rem; border-radius:999px; background:var(--accent-bg); color:var(--accent); letter-spacing:.02em; }
-  .tag.hid { background:var(--red-bg); color:var(--red); }
-  .where { font-family: ui-monospace, Consolas, monospace; font-size:.85rem; color:var(--muted); margin:0 0 .8rem; }
-  .grid { display:grid; grid-template-columns: 1fr 1fr; gap:1rem; margin-top:1rem; }
-  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
-  .col { border-radius:10px; padding:.8rem 1rem; font-size:.95rem; }
-  .col.b { background:var(--red-bg); color:var(--red); } .col.a { background:var(--green-bg); color:var(--green); }
-  .col h4 { margin:0 0 .3rem; font:700 .72rem system-ui, sans-serif; letter-spacing:.08em; text-transform:uppercase; }
-  .col p { margin:0; }
-  code { font-family: ui-monospace, Consolas, monospace; font-size:.88em; background:var(--code); padding:.05em .35em; border-radius:4px; }
-  .col code { background: rgba(127,127,127,.18); }
-  .why { color:var(--muted); margin:.4rem 0 0; font-size:.98rem; }
-  table { width:100%; border-collapse:collapse; font-family:system-ui, sans-serif; font-size:.92rem; }
-  th, td { text-align:left; padding:.6rem .7rem; border-bottom:1px solid var(--line); vertical-align:top; }
-  th { color:var(--muted); font-weight:600; font-size:.78rem; letter-spacing:.06em; text-transform:uppercase; }
-  .cache { display:grid; gap:.6rem; font-family: ui-monospace, Consolas, monospace; font-size:.85rem; }
-  .turn { display:flex; gap:.5rem; align-items:stretch; }
-  .turn .lbl { width:4.2rem; color:var(--muted); align-self:center; font-family:system-ui, sans-serif; font-size:.8rem; }
-  .seg { padding:.5rem .7rem; border-radius:6px; border:1px solid var(--line); }
-  .seg.hit { background:var(--green-bg); color:var(--green); flex:3; } .seg.miss { background:var(--red-bg); color:var(--red); flex:3; } .seg.stamp { background:var(--accent-bg); color:var(--accent); flex:1; }
-  footer { padding:2rem 0 4rem; color:var(--muted); font-size:.9rem; border-top:1px solid var(--line); }
-  a { color:var(--accent); }
-  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  :root {
+    --ink:#14110f; --ink2:#2a2420; --paper:#f3f4f6; --white:#fff; --muted:#5b616b; --line:#d9dce2;
+    --sign:#ffd23f; --sign-deep:#e6b800; --red:#d62828; --red-bg:#fde8e8; --red-ink:#8f1414;
+    --green:#0f7b4a; --green-bg:#e3f6ec; --green-ink:#0a5233;
+    --display:"Anton","Arial Narrow",sans-serif; --body:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+    --ease:cubic-bezier(.16,1,.3,1);
+  }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:17px/1.6 var(--body); }
+  .wrap { max-width:68rem; margin:0 auto; padding:0 1.25rem; }
+  ::selection { background:var(--sign); color:var(--ink); }
+  :focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
+  a { color:inherit; }
+
+  /* Hero: shop-front sign */
+  .hero { background:var(--ink); color:#fff; padding:clamp(3rem,8vw,6rem) 0 0; overflow:hidden; position:relative; }
+  .hero h1 { font:400 clamp(3.4rem,13vw,10rem)/.92 var(--display); text-transform:uppercase; margin:0; letter-spacing:.005em; }
+  .hero h1 span { color:var(--sign); display:block; }
+  .hero p.lede { max-width:36rem; font-size:1.2rem; color:#d6d3d1; margin:1.6rem 0 0; }
+  .meta { display:flex; flex-wrap:wrap; gap:.6rem; margin:1.6rem 0 0; font:600 .8rem var(--mono); }
+  .meta span { border:1px solid #4a423b; border-radius:999px; padding:.25rem .8rem; color:#e7e5e4; }
+  .tickets { display:grid; grid-template-columns:repeat(4,1fr); gap:0; margin-top:3.5rem; border-top:4px solid var(--sign); }
+  .ticket { padding:1.4rem 1.2rem 1.6rem; border-right:1px dashed #4a423b; }
+  .ticket:last-child { border-right:0; }
+  .ticket b { display:block; font:400 clamp(2.6rem,6vw,4.4rem)/1 var(--display); color:var(--sign); font-variant-numeric:tabular-nums; }
+  .ticket span { font-size:.9rem; color:#d6d3d1; }
+  @media (max-width:640px) { .tickets { grid-template-columns:1fr 1fr; } .ticket:nth-child(2) { border-right:0; } .ticket:nth-child(-n+2) { border-bottom:1px dashed #4a423b; } }
+
+  /* Section heads */
+  section { padding:clamp(2.5rem,6vw,4.5rem) 0; }
+  h2 { font:400 clamp(2rem,5vw,3.2rem)/1 var(--display); text-transform:uppercase; margin:0 0 .6rem; letter-spacing:.01em; }
+  .sub { color:var(--muted); max-width:38rem; margin:0 0 2rem; }
+
+  /* Pipeline map */
+  .flow { display:grid; grid-template-columns:repeat(5,1fr); gap:.5rem; align-items:stretch; position:relative; }
+  .node { background:var(--white); border:2px solid var(--ink); border-radius:10px; padding:1rem .8rem .9rem; position:relative; display:flex; flex-direction:column; gap:.2rem; min-height:7.5rem; }
+  .node h3 { margin:0; font:600 .95rem var(--body); }
+  .node small { color:var(--muted); font-size:.8rem; line-height:1.35; }
+  .node code { font:500 .72rem var(--mono); color:var(--muted); }
+  .node::after { content:""; position:absolute; right:-.95rem; top:50%; width:1.4rem; height:2px; background:var(--ink); }
+  .node:last-child::after { display:none; }
+  .pins { display:flex; flex-wrap:wrap; gap:.3rem; margin-top:auto; padding-top:.6rem; }
+  .pin { font:400 1rem/1 var(--display); background:var(--sign); color:var(--ink); border:2px solid var(--ink); border-radius:999px; min-width:1.9rem; height:1.9rem; display:inline-grid; place-items:center; padding:0 .4rem; text-decoration:none; transition:transform .25s var(--ease), background .2s; }
+  .pin:hover { transform:translateY(-2px) scale(1.08); background:#fff; }
+  @media (max-width:820px) { .flow { grid-template-columns:1fr; } .node { min-height:0; } .node::after { right:auto; left:2rem; top:auto; bottom:-.9rem; width:2px; height:1.3rem; } }
+
+  /* Bug tickets */
+  .bug { display:grid; grid-template-columns:7rem 1fr; background:var(--white); border:2px solid var(--ink); border-radius:14px; margin-bottom:1.6rem; overflow:hidden; scroll-margin-top:1rem; }
+  .stub { background:var(--sign); border-right:2px dashed var(--ink); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:1rem .5rem; gap:.4rem; text-align:center; }
+  .stub b { font:400 4rem/1 var(--display); font-variant-numeric:tabular-nums; }
+  .stub span { font:600 .68rem var(--mono); text-transform:uppercase; letter-spacing:.08em; }
+  .body { padding:1.5rem 1.6rem 1.6rem; min-width:0; }
+  .bug h3 { margin:0 0 .35rem; font:400 clamp(1.5rem,3.4vw,2.1rem)/1.1 var(--display); text-transform:uppercase; letter-spacing:.01em; }
+  .file { display:inline-block; font:500 .8rem var(--mono); background:var(--paper); border:1px solid var(--line); border-radius:6px; padding:.15rem .55rem; margin-bottom:.9rem; }
+  .body p { margin:.2rem 0 1rem; max-width:44rem; }
+  .diff { font:400 .84rem/1.6 var(--mono); border-radius:10px; overflow:hidden; border:1px solid var(--line); margin:0 0 1rem; }
+  .diff div { padding:.15rem .9rem; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .diff .del { background:var(--red-bg); color:var(--red-ink); } .diff .del::before { content:"− "; font-weight:600; }
+  .diff .add { background:var(--green-bg); color:var(--green-ink); } .diff .add::before { content:"+ "; font-weight:600; }
+  .diff .ctx { background:var(--white); color:var(--muted); } .diff .ctx::before { content:"  "; }
+  .impact { display:flex; gap:.8rem; align-items:baseline; font-size:.95rem; }
+  .impact b { font:600 .7rem var(--mono); text-transform:uppercase; letter-spacing:.08em; background:var(--ink); color:#fff; border-radius:4px; padding:.15rem .5rem; flex:none; }
+  @media (max-width:640px) { .bug { grid-template-columns:1fr; } .stub { flex-direction:row; border-right:0; border-bottom:2px dashed var(--ink); padding:.5rem 1rem; justify-content:flex-start; gap:.8rem; } .stub b { font-size:2.6rem; } .body { padding:1.1rem 1rem; } }
+
+  /* Cache comparison */
+  .cache { margin:0 0 1rem; display:grid; gap:.5rem; font:500 .78rem var(--mono); }
+  .turn { display:grid; grid-template-columns:4.2rem 1fr; gap:.6rem; align-items:center; }
+  .turn .lbl { color:var(--muted); font-family:var(--body); font-weight:600; font-size:.78rem; }
+  .bar { display:flex; gap:3px; height:2.3rem; }
+  .bar i { font-style:normal; display:grid; place-items:center; border-radius:5px; padding:0 .4rem; white-space:nowrap; overflow:hidden; }
+  .bar .stamp { background:var(--sign); color:var(--ink); flex:0 0 5.6rem; } .bar .full { background:var(--red); color:#fff; flex:1; } .bar .hit { background:var(--green); color:#fff; flex:1; } .bar .new { background:var(--ink); color:#fff; flex:0 0 5.6rem; }
+
+  /* Tables */
+  .tbl { width:100%; border-collapse:collapse; background:var(--white); border:2px solid var(--ink); border-radius:12px; overflow:hidden; font-size:.95rem; }
+  .tbl th { text-align:left; background:var(--ink); color:#fff; font:600 .72rem var(--mono); text-transform:uppercase; letter-spacing:.08em; padding:.7rem 1rem; }
+  .tbl td { padding:.85rem 1rem; border-top:1px solid var(--line); vertical-align:top; }
+  .tbl td:first-child { font:400 1.4rem/1 var(--display); white-space:nowrap; }
+  code { font:500 .86em var(--mono); background:var(--paper); border:1px solid var(--line); border-radius:4px; padding:.02em .35em; }
+  .wide { overflow-x:auto; }
+  footer { background:var(--ink); color:#d6d3d1; padding:2rem 0 3rem; font-size:.9rem; }
+  footer b { color:var(--sign); }
+  @media (prefers-reduced-motion:reduce) { * { transition:none !important; scroll-behavior:auto !important; } }
 </style>
 </head>
 <body>
-<header><div class="wrap">
-  <h1>Lunch Uncle: the bug hunt</h1>
-  <p class="lede">Nine defects in a small agentic chatbot: three filed on GitHub, six hidden. Where each one lived, what it did to users, and the fix.</p>
-  <div class="stats">
-    <div><b>9</b><span>defects found and fixed</span></div>
-    <div><b>3</b><span>filed issues</span></div>
-    <div><b>6</b><span>hidden bugs</span></div>
-    <div><b>4</b><span>files changed in the loop, prompt and tools</span></div>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>Lunch Uncle <span>Bug Hunt</span></h1>
+    <p class="lede">Nine defects in a small agentic chatbot that picks your lunch. Three were filed on GitHub; six were hidden. Here is where each one lived, what it did to hungry people, and how it was fixed.</p>
+    <div class="meta"><span>tinkercademy/lunch-uncle</span><span>branch fix-uncle-bugs</span><span>npm test: 4 passing</span></div>
+    <div class="tickets" role="list">
+      <div class="ticket" role="listitem"><b>9</b><span>defects fixed</span></div>
+      <div class="ticket" role="listitem"><b>6</b><span>hidden bugs</span></div>
+      <div class="ticket" role="listitem"><b>3</b><span>filed issues</span></div>
+      <div class="ticket" role="listitem"><b>3</b><span>files with the core fixes</span></div>
+    </div>
   </div>
-</div></header>
+</header>
 
-<main class="wrap">
+<main>
 <section>
-  <h2>The hidden six</h2>
-
-  <article class="bug">
-    <h3><span class="num">01</span> Hardcoded fallback shadows real answers <span class="tag hid">Hidden</span></h3>
-    <p class="where">src/loop.js · runLoop</p>
-    <p>A branch meant for tool failure fired on any message containing a food word, returning “Just go Berseh Food Centre lah.” and never calling the model.</p>
-    <div class="grid">
-      <div class="col b"><h4>Before</h4><p><code>!GOOGLE_PLACES_API_KEY || FOOD_WORDS.test(message)</code>: every “lunch” question got Berseh.</p></div>
-      <div class="col a"><h4>After</h4><p>The fallback only fires when the Places key is missing. Food questions reach the model and its tools.</p></div>
+  <div class="wrap">
+    <h2>Where the bugs live</h2>
+    <p class="sub">One question travels through five stages. Each numbered pin is a bug; click one to jump to it.</p>
+    <div class="flow">
+      <div class="node"><h3>Browser</h3><small>Resends the full chat history every turn</small><code>ui.html</code><div class="pins"><a class="pin" href="#b5" aria-label="Bug 5">5</a></div></div>
+      <div class="node"><h3>System prompt</h3><small>The first tokens of every request</small><code>prompt.js</code><div class="pins"><a class="pin" href="#b6" aria-label="Bug 6">6</a></div></div>
+      <div class="node"><h3>Agent loop</h3><small>Prompt, tool calls, results, repeat</small><code>loop.js</code><div class="pins"><a class="pin" href="#b1" aria-label="Bug 1">1</a><a class="pin" href="#b3" aria-label="Bug 3">3</a></div></div>
+      <div class="node"><h3>Places tool</h3><small>Searches Google Places near CT Hub 2</small><code>tools.js</code><div class="pins"><a class="pin" href="#b2" aria-label="Bug 2">2</a></div></div>
+      <div class="node"><h3>Result formatter</h3><small>Shapes results for the model</small><code>tools.js</code><div class="pins"><a class="pin" href="#b4" aria-label="Bug 4">4</a></div></div>
     </div>
-    <p class="why">Also filed as issue #1, “Uncle always recommends Berseh no matter what I ask”.</p>
-  </article>
-
-  <article class="bug">
-    <h3><span class="num">02</span> Search biased to Bedok <span class="tag hid">Hidden</span></h3>
-    <p class="where">src/tools.js · findLunchPlaces</p>
-    <p>The Places call used a hard-coded Bedok coordinate. The correct <code>CT_HUB_2</code> constant sat at the top of the file, unused.</p>
-    <div class="grid">
-      <div class="col b"><h4>Before</h4><p>Centre <code>1.3236, 103.9273</code> (Bedok), about 7 km from the office.</p></div>
-      <div class="col a"><h4>After</h4><p>Centre is <code>CT_HUB_2</code>, so the 800 m radius means walking distance from Lavender.</p></div>
-    </div>
-    <p class="why">Also filed as issue #2, “Recommendations are all in Bedok”. Distances shown to the user were measured from the wrong origin too.</p>
-  </article>
-
-  <article class="bug">
-    <h3><span class="num">03</span> Loop cap never counted <span class="tag hid">Hidden</span></h3>
-    <p class="where">src/loop.js · while (round &lt; MAX_ROUNDS)</p>
-    <p><code>round</code> was declared and checked but never incremented, so a model that kept calling tools was never stopped.</p>
-    <div class="grid">
-      <div class="col b"><h4>Before</h4><p>Loop looks capped at 8 rounds; actually unbounded. Only the 20 s request timeout limited it.</p></div>
-      <div class="col a"><h4>After</h4><p><code>round++</code> after each round. At the cap, Uncle says to ask something simpler.</p></div>
-    </div>
-  </article>
-
-  <article class="bug">
-    <h3><span class="num">04</span> “Open now” fetched, then dropped <span class="tag hid">Hidden</span></h3>
-    <p class="where">src/tools.js · formatPlaces</p>
-    <p>The field mask requested <code>currentOpeningHours</code> and the API returned it, but the formatter discarded it. Uncle could recommend a closed stall and had no way to know.</p>
-    <div class="grid">
-      <div class="col b"><h4>Before</h4><p>Result: name, rating, distance.</p></div>
-      <div class="col a"><h4>After</h4><p>Result adds <code>open_now</code> (true, false or null). A unit test covers it, and the UI shows an Open or Closed badge.</p></div>
-    </div>
-  </article>
-
-  <article class="bug">
-    <h3><span class="num">05</span> History never truncated <span class="tag hid">Hidden</span></h3>
-    <p class="where">src/loop.js · message assembly</p>
-    <p>The browser resends the whole conversation on every turn, and the server forwarded all of it. Tokens, latency and cost grow with every message.</p>
-    <div class="grid">
-      <div class="col b"><h4>Before</h4><p><code>...history</code>: unbounded.</p></div>
-      <div class="col a"><h4>After</h4><p><code>history.slice(-20)</code>: bounded context, steady cost.</p></div>
-    </div>
-  </article>
-
-  <article class="bug">
-    <h3><span class="num">06</span> Cache-busting system prompt <span class="tag hid">Hidden</span></h3>
-    <p class="where">src/prompt.js · buildSystemPrompt</p>
-    <p>The prompt began with a fresh request ID and timestamp. Providers cache the unchanged start of a request, so changing the first tokens invalidated the cache for everything after them.</p>
-    <div class="cache" role="img" aria-label="Diagram: with a timestamp at the start, every turn misses the cache; without it, later turns hit.">
-      <div class="turn"><span class="lbl">Before</span><span class="seg stamp">timestamp</span><span class="seg miss">persona + history: full price</span></div>
-      <div class="turn"><span class="lbl">Before</span><span class="seg stamp">timestamp</span><span class="seg miss">persona + history: full price</span></div>
-      <div class="turn"><span class="lbl">After</span><span class="seg hit">persona + history: cached prefix</span><span class="seg stamp">new turn</span></div>
-    </div>
-    <div class="grid">
-      <div class="col b"><h4>Before</h4><p>Correct behaviour, but every turn paid full input price. Only visible in usage numbers.</p></div>
-      <div class="col a"><h4>After</h4><p>The prompt is a static constant, so the prefix is identical turn to turn and can hit the cache.</p></div>
-    </div>
-  </article>
+  </div>
 </section>
 
-<section>
-  <h2>The three filed issues</h2>
-  <table>
-    <thead><tr><th>Issue</th><th>Symptom</th><th>Resolution</th></tr></thead>
-    <tbody>
-      <tr><td>#1</td><td>Berseh recommended for every question</td><td>Bug 01</td></tr>
-      <tr><td>#2</td><td>Results all in Bedok</td><td>Bug 02</td></tr>
-      <tr><td>#12</td><td>Chat crashes with “Invalid URL: TODO/chat/completions” when the placeholders are unset</td><td><code>LLM_BASE_URL</code> and <code>LLM_MODEL</code> now set to OpenCode Go and <code>deepseek-v4.1-flash</code>. A guard throws a clear “not set, see README step 4” error if either is left as TODO.</td></tr>
-    </tbody>
-  </table>
+<section style="padding-top:0">
+  <div class="wrap">
+    <h2>The hidden six</h2>
+    <p class="sub">None of these were reported. They only show up when you read the code, or inspect the usage numbers.</p>
+
+    <article class="bug" id="b1">
+      <div class="stub"><b>01</b><span>Wrong answer</span></div>
+      <div class="body">
+        <h3>The fallback that eats every food question</h3>
+        <span class="file">src/loop.js · runLoop</span>
+        <p>A branch meant for tool failure fired on any message containing a food word. Uncle replied “Just go Berseh Food Centre lah.” and never called the model. This is also issue 1, “Uncle always recommends Berseh no matter what I ask”.</p>
+        <div class="diff"><div class="del">if (!env.GOOGLE_PLACES_API_KEY || FOOD_WORDS.test(message)) {</div><div class="add">if (!env.GOOGLE_PLACES_API_KEY) {</div><div class="ctx">  return FALLBACK_REPLY;</div></div>
+        <div class="impact"><b>Impact</b><span>Every “lunch” or “eat” question got the same hawker centre; the AI and all three tools were bypassed.</span></div>
+      </div>
+    </article>
+
+    <article class="bug" id="b2">
+      <div class="stub"><b>02</b><span>Wrong place</span></div>
+      <div class="body">
+        <h3>Searching Bedok instead of Lavender</h3>
+        <span class="file">src/tools.js · findLunchPlaces</span>
+        <p>The Places call was biased to a hard-coded Bedok coordinate. The correct <code>CT_HUB_2</code> constant sat at the top of the same file, unused. Also issue 2, “Recommendations are all in Bedok”.</p>
+        <div class="diff"><div class="del">const centre = { latitude: 1.3236, longitude: 103.9273 };</div><div class="add">const centre = CT_HUB_2;</div></div>
+        <div class="impact"><b>Impact</b><span>Results came from about 7 km away, and the distances shown were measured from the wrong starting point.</span></div>
+      </div>
+    </article>
+
+    <article class="bug" id="b3">
+      <div class="stub"><b>03</b><span>Runaway loop</span></div>
+      <div class="body">
+        <h3>A loop cap that never counts</h3>
+        <span class="file">src/loop.js · while (round &lt; MAX_ROUNDS)</span>
+        <p><code>round</code> was declared and checked but never incremented. The loop looked capped at 8 rounds and was actually unbounded.</p>
+        <div class="diff"><div class="ctx">      messages.push({ role: "tool", … });</div><div class="ctx">    }</div><div class="add">    round++;</div><div class="ctx">  }</div></div>
+        <div class="impact"><b>Impact</b><span>A model that kept calling tools was stopped only by the 20-second request timeout, so cost and latency had no real ceiling.</span></div>
+      </div>
+    </article>
+
+    <article class="bug" id="b4">
+      <div class="stub"><b>04</b><span>Dropped data</span></div>
+      <div class="body">
+        <h3>“Open now” fetched, then thrown away</h3>
+        <span class="file">src/tools.js · formatPlaces</span>
+        <p>The field mask asked Google for <code>currentOpeningHours</code> and the API returned it, but the formatter discarded it before the model saw anything.</p>
+        <div class="diff"><div class="del">places.map(({ displayName, rating, location }) =&gt; ({</div><div class="add">places.map(({ displayName, rating, location, currentOpeningHours }) =&gt; ({</div><div class="ctx">  …</div><div class="add">  open_now: currentOpeningHours?.openNow ?? null,</div></div>
+        <div class="impact"><b>Impact</b><span>Uncle could recommend a closed stall and had no way to know. A unit test now covers it, and the UI shows an Open or Closed badge.</span></div>
+      </div>
+    </article>
+
+    <article class="bug" id="b5">
+      <div class="stub"><b>05</b><span>Growing bill</span></div>
+      <div class="body">
+        <h3>The conversation that never gets shorter</h3>
+        <span class="file">src/loop.js · message assembly</span>
+        <p>The browser resends the entire conversation each turn, and the server forwarded all of it to the model.</p>
+        <div class="diff"><div class="del">  ...history,</div><div class="add">  ...history.slice(-MAX_HISTORY_MESSAGES),</div></div>
+        <div class="impact"><b>Impact</b><span>Tokens, latency and cost grew with every message for as long as the chat went on. Now capped at the last 20 messages.</span></div>
+      </div>
+    </article>
+
+    <article class="bug" id="b6">
+      <div class="stub"><b>06</b><span>Silent cost</span></div>
+      <div class="body">
+        <h3>A timestamp that breaks the cache</h3>
+        <span class="file">src/prompt.js · buildSystemPrompt</span>
+        <p>The system prompt began with a fresh request ID and timestamp. Providers cache the unchanged start of a request, so changing the very first tokens invalidated the cache for everything after them. The behaviour was correct, so it was only visible in the usage numbers.</p>
+        <div class="cache" role="img" aria-label="Before: every turn starts with a new timestamp so the whole prompt is billed at full price. After: the prompt prefix is identical so it is served from cache and only the new turn is billed in full.">
+          <div class="turn"><span class="lbl">Before</span><div class="bar"><i class="stamp">timestamp</i><i class="full">persona + history, full price</i></div></div>
+          <div class="turn"><span class="lbl">Before</span><div class="bar"><i class="stamp">timestamp</i><i class="full">persona + history, full price</i></div></div>
+          <div class="turn"><span class="lbl">After</span><div class="bar"><i class="hit">persona + history, cached prefix</i><i class="new">new turn</i></div></div>
+        </div>
+        <div class="diff"><div class="del">return `Request ${requestId} at ${now}. ${PERSONA}`;</div><div class="add">return PERSONA;</div></div>
+        <div class="impact"><b>Impact</b><span>Every turn paid full input price. A static prompt lets later turns hit the cache, which on Claude’s API costs a fraction of normal input.</span></div>
+      </div>
+    </article>
+  </div>
 </section>
 
-<section>
-  <h2>What else changed</h2>
-  <table>
-    <tbody>
-      <tr><td><b>Failures are visible</b></td><td>Failed tools show as failures, not “no results”. The UI separates a model or server error from a genuine empty search, with Retry and Cancel.</td></tr>
-      <tr><td><b>Activity trace</b></td><td>The server returns which tools Uncle called, shown as a collapsed “How Uncle checked” list.</td></tr>
-      <tr><td><b>Recommendation cards</b></td><td>Distance, rating, open or closed, and a Maps link for places Uncle names.</td></tr>
-      <tr><td><b>Verification</b></td><td><code>npm test</code> passes (4 tests, one new). The UI was checked in a browser against a mock backend, not with live API keys.</td></tr>
-    </tbody>
-  </table>
+<section style="padding-top:0">
+  <div class="wrap">
+    <h2>The three filed issues</h2>
+    <p class="sub">What users reported on GitHub, and where each landed.</p>
+    <div class="wide"><table class="tbl">
+      <thead><tr><th>#</th><th>Symptom</th><th>Resolution</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Berseh recommended for every question</td><td>Fixed by bug 01.</td></tr>
+        <tr><td>2</td><td>Results all in Bedok</td><td>Fixed by bug 02.</td></tr>
+        <tr><td>12</td><td>Chat crashes with “Invalid URL: TODO/chat/completions” when the placeholders are unset</td><td><code>LLM_BASE_URL</code> and <code>LLM_MODEL</code> are set to OpenCode Go and <code>deepseek-v4.1-flash</code>. If either is ever left as <code>TODO</code>, a clear “not set, see README step 4” error is thrown instead.</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <h2>Beyond the bugs</h2>
+    <p class="sub">The UI was improved in the same branch.</p>
+    <div class="wide"><table class="tbl">
+      <thead><tr><th>Change</th><th>What users get</th></tr></thead>
+      <tbody>
+        <tr><td>Failures</td><td>A failed lookup is shown as a failure, never as “no results”. Server errors and timeouts get Retry; slow requests get Cancel.</td></tr>
+        <tr><td>Trace</td><td>A collapsed “How Uncle checked” list shows which tools ran.</td></tr>
+        <tr><td>Cards</td><td>Distance, rating, open or closed, and a Maps link for each place Uncle names.</td></tr>
+        <tr><td>Checked</td><td><code>npm test</code> passes, 4 tests with one new. The UI was verified in a browser against a mock backend, not with live API keys.</td></tr>
+      </tbody>
+    </table></div>
+  </div>
 </section>
 </main>
 
-<footer><div class="wrap">Branch <code>fix-uncle-bugs</code> on the fork. Line references describe the original code in tinkercademy/lunch-uncle.</div></footer>
+<footer><div class="wrap"><b>Lunch Uncle</b> bug hunt. Code references describe the original tinkercademy/lunch-uncle; fixes are on the <code style="background:#2a2420;border-color:#4a423b;color:#fff">fix-uncle-bugs</code> branch of the fork.</div></footer>
 </body>
 </html>
