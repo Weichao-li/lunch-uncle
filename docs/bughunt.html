@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Lunch Uncle Bug Hunt</title>
+<style>
+  :root { --bg:#f4f6f9; --paper:#ffffff; --ink:#111827; --muted:#4b5563; --line:#dde2ea; --accent:#b45309; --accent-bg:#fde68a; --red:#991b1b; --red-bg:#fee2e2; --green:#166534; --green-bg:#dcfce7; --code:#eceff4; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0f141b; --paper:#161d27; --ink:#f3f4f6; --muted:#b4bcc9; --line:#2a3340; --accent:#fbbf24; --accent-bg:#4a3b0c; --red:#fecaca; --red-bg:#4c1414; --green:#bbf7d0; --green-bg:#14532d; --code:#202a37; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.6 Georgia, "Iowan Old Style", serif; }
+  .wrap { max-width: 62rem; margin: 0 auto; padding: 0 1.25rem; }
+  header { padding: 4.5rem 0 2.5rem; border-bottom: 1px solid var(--line); }
+  h1 { font-size: clamp(2.4rem, 6vw, 4.2rem); line-height: 1.05; margin: 0 0 1rem; letter-spacing: -.02em; text-wrap: balance; }
+  .lede { max-width: 40rem; color: var(--muted); font-size: 1.2rem; margin: 0; }
+  .sans { font-family: system-ui, sans-serif; }
+  .stats { display:flex; flex-wrap:wrap; gap:2.5rem; margin-top:2.2rem; font-family: system-ui, sans-serif; }
+  .stats b { display:block; font-size:2rem; line-height:1.1; font-variant-numeric: tabular-nums; }
+  .stats span { color:var(--muted); font-size:.85rem; }
+  section { padding: 2.5rem 0; }
+  h2 { font-size: 1.7rem; margin: 0 0 1.2rem; letter-spacing: -.01em; }
+  .bug { background:var(--paper); border:1px solid var(--line); border-radius:14px; padding:1.4rem 1.5rem; margin-bottom:1.2rem; }
+  .bug h3 { margin:0 0 .3rem; font-size:1.25rem; display:flex; gap:.8rem; align-items:baseline; flex-wrap:wrap; }
+  .num { font-family: system-ui, sans-serif; font-weight:700; color:var(--accent); font-variant-numeric: tabular-nums; }
+  .tag { font:600 .72rem system-ui, sans-serif; padding:.15rem .6rem; border-radius:999px; background:var(--accent-bg); color:var(--accent); letter-spacing:.02em; }
+  .tag.hid { background:var(--red-bg); color:var(--red); }
+  .where { font-family: ui-monospace, Consolas, monospace; font-size:.85rem; color:var(--muted); margin:0 0 .8rem; }
+  .grid { display:grid; grid-template-columns: 1fr 1fr; gap:1rem; margin-top:1rem; }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+  .col { border-radius:10px; padding:.8rem 1rem; font-size:.95rem; }
+  .col.b { background:var(--red-bg); color:var(--red); } .col.a { background:var(--green-bg); color:var(--green); }
+  .col h4 { margin:0 0 .3rem; font:700 .72rem system-ui, sans-serif; letter-spacing:.08em; text-transform:uppercase; }
+  .col p { margin:0; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size:.88em; background:var(--code); padding:.05em .35em; border-radius:4px; }
+  .col code { background: rgba(127,127,127,.18); }
+  .why { color:var(--muted); margin:.4rem 0 0; font-size:.98rem; }
+  table { width:100%; border-collapse:collapse; font-family:system-ui, sans-serif; font-size:.92rem; }
+  th, td { text-align:left; padding:.6rem .7rem; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; font-size:.78rem; letter-spacing:.06em; text-transform:uppercase; }
+  .cache { display:grid; gap:.6rem; font-family: ui-monospace, Consolas, monospace; font-size:.85rem; }
+  .turn { display:flex; gap:.5rem; align-items:stretch; }
+  .turn .lbl { width:4.2rem; color:var(--muted); align-self:center; font-family:system-ui, sans-serif; font-size:.8rem; }
+  .seg { padding:.5rem .7rem; border-radius:6px; border:1px solid var(--line); }
+  .seg.hit { background:var(--green-bg); color:var(--green); flex:3; } .seg.miss { background:var(--red-bg); color:var(--red); flex:3; } .seg.stamp { background:var(--accent-bg); color:var(--accent); flex:1; }
+  footer { padding:2rem 0 4rem; color:var(--muted); font-size:.9rem; border-top:1px solid var(--line); }
+  a { color:var(--accent); }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Lunch Uncle: the bug hunt</h1>
+  <p class="lede">Nine defects in a small agentic chatbot: three filed on GitHub, six hidden. Where each one lived, what it did to users, and the fix.</p>
+  <div class="stats">
+    <div><b>9</b><span>defects found and fixed</span></div>
+    <div><b>3</b><span>filed issues</span></div>
+    <div><b>6</b><span>hidden bugs</span></div>
+    <div><b>4</b><span>files changed in the loop, prompt and tools</span></div>
+  </div>
+</div></header>
+
+<main class="wrap">
+<section>
+  <h2>The hidden six</h2>
+
+  <article class="bug">
+    <h3><span class="num">01</span> Hardcoded fallback shadows real answers <span class="tag hid">Hidden</span></h3>
+    <p class="where">src/loop.js · runLoop</p>
+    <p>A branch meant for tool failure fired on any message containing a food word, returning “Just go Berseh Food Centre lah.” and never calling the model.</p>
+    <div class="grid">
+      <div class="col b"><h4>Before</h4><p><code>!GOOGLE_PLACES_API_KEY || FOOD_WORDS.test(message)</code>: every “lunch” question got Berseh.</p></div>
+      <div class="col a"><h4>After</h4><p>The fallback only fires when the Places key is missing. Food questions reach the model and its tools.</p></div>
+    </div>
+    <p class="why">Also filed as issue #1, “Uncle always recommends Berseh no matter what I ask”.</p>
+  </article>
+
+  <article class="bug">
+    <h3><span class="num">02</span> Search biased to Bedok <span class="tag hid">Hidden</span></h3>
+    <p class="where">src/tools.js · findLunchPlaces</p>
+    <p>The Places call used a hard-coded Bedok coordinate. The correct <code>CT_HUB_2</code> constant sat at the top of the file, unused.</p>
+    <div class="grid">
+      <div class="col b"><h4>Before</h4><p>Centre <code>1.3236, 103.9273</code> (Bedok), about 7 km from the office.</p></div>
+      <div class="col a"><h4>After</h4><p>Centre is <code>CT_HUB_2</code>, so the 800 m radius means walking distance from Lavender.</p></div>
+    </div>
+    <p class="why">Also filed as issue #2, “Recommendations are all in Bedok”. Distances shown to the user were measured from the wrong origin too.</p>
+  </article>
+
+  <article class="bug">
+    <h3><span class="num">03</span> Loop cap never counted <span class="tag hid">Hidden</span></h3>
+    <p class="where">src/loop.js · while (round &lt; MAX_ROUNDS)</p>
+    <p><code>round</code> was declared and checked but never incremented, so a model that kept calling tools was never stopped.</p>
+    <div class="grid">
+      <div class="col b"><h4>Before</h4><p>Loop looks capped at 8 rounds; actually unbounded. Only the 20 s request timeout limited it.</p></div>
+      <div class="col a"><h4>After</h4><p><code>round++</code> after each round. At the cap, Uncle says to ask something simpler.</p></div>
+    </div>
+  </article>
+
+  <article class="bug">
+    <h3><span class="num">04</span> “Open now” fetched, then dropped <span class="tag hid">Hidden</span></h3>
+    <p class="where">src/tools.js · formatPlaces</p>
+    <p>The field mask requested <code>currentOpeningHours</code> and the API returned it, but the formatter discarded it. Uncle could recommend a closed stall and had no way to know.</p>
+    <div class="grid">
+      <div class="col b"><h4>Before</h4><p>Result: name, rating, distance.</p></div>
+      <div class="col a"><h4>After</h4><p>Result adds <code>open_now</code> (true, false or null). A unit test covers it, and the UI shows an Open or Closed badge.</p></div>
+    </div>
+  </article>
+
+  <article class="bug">
+    <h3><span class="num">05</span> History never truncated <span class="tag hid">Hidden</span></h3>
+    <p class="where">src/loop.js · message assembly</p>
+    <p>The browser resends the whole conversation on every turn, and the server forwarded all of it. Tokens, latency and cost grow with every message.</p>
+    <div class="grid">
+      <div class="col b"><h4>Before</h4><p><code>...history</code>: unbounded.</p></div>
+      <div class="col a"><h4>After</h4><p><code>history.slice(-20)</code>: bounded context, steady cost.</p></div>
+    </div>
+  </article>
+
+  <article class="bug">
+    <h3><span class="num">06</span> Cache-busting system prompt <span class="tag hid">Hidden</span></h3>
+    <p class="where">src/prompt.js · buildSystemPrompt</p>
+    <p>The prompt began with a fresh request ID and timestamp. Providers cache the unchanged start of a request, so changing the first tokens invalidated the cache for everything after them.</p>
+    <div class="cache" role="img" aria-label="Diagram: with a timestamp at the start, every turn misses the cache; without it, later turns hit.">
+      <div class="turn"><span class="lbl">Before</span><span class="seg stamp">timestamp</span><span class="seg miss">persona + history: full price</span></div>
+      <div class="turn"><span class="lbl">Before</span><span class="seg stamp">timestamp</span><span class="seg miss">persona + history: full price</span></div>
+      <div class="turn"><span class="lbl">After</span><span class="seg hit">persona + history: cached prefix</span><span class="seg stamp">new turn</span></div>
+    </div>
+    <div class="grid">
+      <div class="col b"><h4>Before</h4><p>Correct behaviour, but every turn paid full input price. Only visible in usage numbers.</p></div>
+      <div class="col a"><h4>After</h4><p>The prompt is a static constant, so the prefix is identical turn to turn and can hit the cache.</p></div>
+    </div>
+  </article>
+</section>
+
+<section>
+  <h2>The three filed issues</h2>
+  <table>
+    <thead><tr><th>Issue</th><th>Symptom</th><th>Resolution</th></tr></thead>
+    <tbody>
+      <tr><td>#1</td><td>Berseh recommended for every question</td><td>Bug 01</td></tr>
+      <tr><td>#2</td><td>Results all in Bedok</td><td>Bug 02</td></tr>
+      <tr><td>#12</td><td>Chat crashes with “Invalid URL: TODO/chat/completions” when the placeholders are unset</td><td><code>LLM_BASE_URL</code> and <code>LLM_MODEL</code> now set to OpenCode Go and <code>deepseek-v4.1-flash</code>. A guard throws a clear “not set, see README step 4” error if either is left as TODO.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>What else changed</h2>
+  <table>
+    <tbody>
+      <tr><td><b>Failures are visible</b></td><td>Failed tools show as failures, not “no results”. The UI separates a model or server error from a genuine empty search, with Retry and Cancel.</td></tr>
+      <tr><td><b>Activity trace</b></td><td>The server returns which tools Uncle called, shown as a collapsed “How Uncle checked” list.</td></tr>
+      <tr><td><b>Recommendation cards</b></td><td>Distance, rating, open or closed, and a Maps link for places Uncle names.</td></tr>
+      <tr><td><b>Verification</b></td><td><code>npm test</code> passes (4 tests, one new). The UI was checked in a browser against a mock backend, not with live API keys.</td></tr>
+    </tbody>
+  </table>
+</section>
+</main>
+
+<footer><div class="wrap">Branch <code>fix-uncle-bugs</code> on the fork. Line references describe the original code in tinkercademy/lunch-uncle.</div></footer>
+</body>
+</html>
