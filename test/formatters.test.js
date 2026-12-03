@@ -4,6 +4,7 @@ import {
   formatForecast,
   formatBusArrivals,
   haversineMetres,
+  formatPlaces,
 } from "../src/tools.js";
 
 test("formatForecast picks the requested area", () => {
@@ -54,4 +55,17 @@ test("haversineMetres measures CT Hub 2 to Lavender MRT at under 600 m", () => {
   const lavenderMrt = { latitude: 1.3073, longitude: 103.8631 };
   const distance = haversineMetres(ctHub2, lavenderMrt);
   assert.ok(distance > 400 && distance < 550, `got ${distance}`);
+});
+
+test("formatPlaces keeps open-now status", () => {
+  const origin = { latitude: 1.3115, longitude: 103.8615 };
+  const out = formatPlaces(
+    [
+      { displayName: { text: "A" }, rating: 4.5, location: origin, currentOpeningHours: { openNow: false } },
+      { displayName: { text: "B" }, location: origin },
+    ],
+    origin,
+  );
+  assert.equal(out[0].open_now, false);
+  assert.equal(out[1].open_now, null);
 });

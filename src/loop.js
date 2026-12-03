@@ -1,9 +1,9 @@
 import { buildSystemPrompt } from "./prompt.js";
 import { toolDefinitions, executeTool } from "./tools.js";
 
-// TODO: set the base URL and model for your OpenAI-compatible provider.
-const LLM_BASE_URL = "TODO";
-const LLM_MODEL = "TODO";
+// OpenCode Go's OpenAI-compatible endpoint, and a model with a generous allowance.
+const LLM_BASE_URL = "https://opencode.ai/inference/go/openai/v1";
+const LLM_MODEL = "deepseek-v4.1-flash";
 
 const LLM_TIMEOUT_MS = 20_000;
 const MAX_ROUNDS = 8;
@@ -18,13 +18,16 @@ const FOOD_WORDS = /\b(eat|lunch|food|makan|hungry|restaurant|hawker)\b/i;
  */
 export async function runLoop(history, message, env) {
   // If the Places key is missing, Uncle cannot search, so give a safe answer.
-  if (!env.GOOGLE_PLACES_API_KEY || FOOD_WORDS.test(message)) {
+  if (!env.GOOGLE_PLACES_API_KEY) {
     return FALLBACK_REPLY;
+  }
+  if (LLM_BASE_URL === "TODO" || LLM_MODEL === "TODO") {
+    throw new Error("LLM_BASE_URL / LLM_MODEL are not set - see README step 4");
   }
 
   const messages = [
     { role: "system", content: buildSystemPrompt() },
-    ...history,
+    ...history.slice(-MAX_HISTORY_MESSAGES),
     { role: "user", content: message },
   ];
 
@@ -52,6 +55,7 @@ export async function runLoop(history, message, env) {
         content: result,
       });
     }
+    round++;
   }
 
   return "Uncle tried too many times already. Ask something simpler.";
